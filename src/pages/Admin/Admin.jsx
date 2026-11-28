@@ -589,7 +589,27 @@ function Admin() {
                 <div className={styles.actions}><button type="button" disabled={savingProduct} onClick={() => setEditingProduct(null)}>Отмена</button><button type="submit" disabled={savingProduct}>{savingProduct ? 'Сохраняем...' : 'Сохранить'}</button></div>
               </form>
             )}
-            <div className={styles.tableWrap}><table><thead><tr><th>Товар</th><th>Цена</th><th>Вес</th><th>Статус</th><th /></tr></thead><tbody>{products.map((item) => <tr key={item.id}><td>{item.name}</td><td>{Number(item.price).toLocaleString('ru-RU')} сом</td><td>{item.weight || '—'}</td><td>{item.is_available ? 'В наличии' : 'Нет'}</td><td className={styles.rowActions}><button onClick={() => setEditingProduct(item)}>Изменить</button><button onClick={() => deleteProduct(item.id)}>Удалить</button></td></tr>)}</tbody></table></div>
+            <div className={`${styles.tableWrap} ${styles.productTable}`}><table><thead><tr><th>Товар</th><th>Цена</th><th>Вес</th><th>Статус</th><th /></tr></thead><tbody>{products.map((item) => <tr key={item.id}><td>{item.name}</td><td>{Number(item.price).toLocaleString('ru-RU')} сом</td><td>{item.weight || '—'}</td><td>{item.is_available ? 'В наличии' : 'Нет'}</td><td className={styles.rowActions}><button type="button" onClick={() => setEditingProduct(item)}>Изменить</button><button type="button" onClick={() => deleteProduct(item.id)}>Удалить</button></td></tr>)}</tbody></table></div>
+            <div className={styles.productCards}>
+              {products.length ? products.map((item) => (
+                <article className={styles.productCard} key={item.id}>
+                  <div className={styles.productCardHeader}>
+                    <strong>{item.name}</strong>
+                    <span className={item.is_available ? styles.productAvailable : styles.productUnavailable}>
+                      {item.is_available ? 'В наличии' : 'Нет в наличии'}
+                    </span>
+                  </div>
+                  <div className={styles.productCardDetails}>
+                    <div><span>Цена</span><strong>{Number(item.price).toLocaleString('ru-RU')} сом</strong></div>
+                    <div><span>Вес/объём</span><strong>{item.weight || '—'}</strong></div>
+                  </div>
+                  <div className={`${styles.rowActions} ${styles.productCardActions}`}>
+                    <button type="button" onClick={() => setEditingProduct(item)}>Изменить</button>
+                    <button type="button" onClick={() => deleteProduct(item.id)}>Удалить</button>
+                  </div>
+                </article>
+              )) : <div className={styles.state}>Товаров пока нет</div>}
+            </div>
           </>
         )}
         {!loading && section === 'orders' && (
