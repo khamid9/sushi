@@ -571,7 +571,7 @@ th {
   .sidebar {
     position: relative;
     height: auto;
-    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-columns: minmax(0, 1fr) auto auto;
     align-items: center;
     gap: 12px;
   }
@@ -601,15 +601,14 @@ th {
   }
 
   .logout {
-    min-width: 0;
-    grid-column: 1 / -1;
-    grid-row: auto;
-    width: 100%;
-    min-height: 52px;
-    align-self: stretch;
+    grid-column: 3;
+    grid-row: 1;
+    min-width: 84px;
+    min-height: 44px;
+    align-self: center;
     margin-top: 0;
-    padding: 0 14px;
-    font-size: 15px;
+    padding: 0 10px;
+    font-size: 14px;
     text-align: center;
   }
 
