@@ -571,8 +571,9 @@ th {
   .sidebar {
     position: relative;
     height: auto;
-    grid-template-columns: minmax(0, 1fr) auto auto;
+    grid-template-columns: minmax(0, 1fr) auto;
     align-items: center;
+    gap: 12px;
   }
 
   .sidebar nav {
@@ -601,8 +602,14 @@ th {
 
   .logout {
     min-width: 0;
-    font-size: 12px;
-    padding: 0 3px;
+    grid-column: 1 / -1;
+    grid-row: auto;
+    width: 100%;
+    min-height: 52px;
+    align-self: stretch;
+    margin-top: 0;
+    padding: 0 14px;
+    font-size: 15px;
     text-align: center;
   }
 
@@ -611,11 +618,6 @@ th {
     padding: 0 12px;
     font-size: 14px;
     text-align: left;
-  }
-
-  .logout {
-    grid-column: 3;
-    grid-row: 1;
   }
 
   .content {
@@ -668,9 +670,19 @@ th {
     gap: 2px;
   }
 
-  .sidebar nav button,
+  .mobileNavToggle {
+    width: 48px;
+    min-width: 48px;
+    padding: 0;
+  }
+
+  .mobileNavToggle > span:last-child {
+    display: none;
+  }
+
+  .sidebar nav.navigation button,
   .logout {
-    font-size: 11px;
+    font-size: 14px;
   }
 
   .content {
