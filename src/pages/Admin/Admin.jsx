@@ -66,6 +66,7 @@ function Admin() {
       ? requestedSection
       : 'dashboard';
   });
+  const [categoriesMenuOpen, setCategoriesMenuOpen] = useState(false);
   const [categories, setCategories] = useState([]);
   const [products, setProducts] = useState([]);
   const [orders, setOrders] = useState([]);
@@ -506,7 +507,7 @@ function Admin() {
         <nav>
           <button className={section === 'dashboard' ? styles.active : ''} onClick={() => setSection('dashboard')}>Дашборд</button>
           <button className={section === 'products' ? styles.active : ''} onClick={() => setSection('products')}>Товары</button>
-          <button className={section === 'categories' ? styles.active : ''} onClick={() => setSection('categories')}>Категории</button>
+          <button className={section === 'categories' ? styles.active : ''} onClick={() => { setCategoriesMenuOpen(false); setSection('categories'); }}>Категории</button>
           <button className={section === 'orders' ? styles.active : ''} onClick={() => setSection('orders')}>Заказы <b>{newOrders}</b></button>
           <button className={section === 'history' ? styles.active : ''} onClick={() => { setSection('history'); setHistoryPage(1); }}>История</button>
         </nav>
@@ -538,7 +539,7 @@ function Admin() {
         )}
         {!loading && section === 'categories' && (
           <>
-            <div className={styles.titleRow}><h1>Категории</h1><button onClick={() => setEditingCategory({})}>Добавить</button></div>
+            <div className={styles.titleRow}><h1>Категории</h1><button onClick={() => { setCategoriesMenuOpen(false); setEditingCategory({}); }}>Добавить</button></div>
             {editingCategory && (
               <form className={styles.form} onSubmit={saveCategory}>
                 <label>Название<input name="name" defaultValue={editingCategory.name || ''} required /></label>
@@ -549,7 +550,38 @@ function Admin() {
                 <div className={styles.actions}><button type="button" disabled={savingCategory} onClick={() => setEditingCategory(null)}>Отмена</button><button type="submit" disabled={savingCategory}>{savingCategory ? 'Сохраняем...' : 'Сохранить'}</button></div>
               </form>
             )}
-            <div className={styles.tableWrap}><table><thead><tr><th>Название</th><th>Порядок</th><th>Статус</th><th /></tr></thead><tbody>{categories.map((item) => <tr key={item.id}><td>{item.name}</td><td>{item.sort_order}</td><td>{item.is_active ? 'Активна' : 'Скрыта'}</td><td className={styles.rowActions}><button onClick={() => setEditingCategory(item)}>Изменить</button><button onClick={() => deleteCategory(item.id)}>Удалить</button></td></tr>)}</tbody></table></div>
+            <button
+              type="button"
+              className={styles.categoryMobileToggle}
+              aria-expanded={categoriesMenuOpen}
+              aria-controls="admin-category-mobile-list"
+              onClick={() => setCategoriesMenuOpen((isOpen) => !isOpen)}
+            >
+              <span className={styles.categoryMenuIcon} aria-hidden="true">{categoriesMenuOpen ? '×' : '☰'}</span>
+              <span>{categoriesMenuOpen ? 'Скрыть список' : `Категории (${categories.length})`}</span>
+            </button>
+            <div
+              id="admin-category-mobile-list"
+              className={`${styles.categoryMobileList} ${categoriesMenuOpen ? '' : styles.categoryMobileListHidden}`}
+              aria-hidden={!categoriesMenuOpen}
+            >
+              {categories.map((item) => (
+                <article className={styles.categoryMobileCard} key={item.id}>
+                  <div className={styles.categoryMobileHeader}>
+                    <strong>{item.name}</strong>
+                    <span className={item.is_active ? styles.categoryActive : styles.categoryInactive}>
+                      {item.is_active ? 'Активна' : 'Скрыта'}
+                    </span>
+                  </div>
+                  <span className={styles.categoryMobileOrder}>Порядок: {item.sort_order}</span>
+                  <div className={`${styles.rowActions} ${styles.categoryMobileActions}`}>
+                    <button type="button" onClick={() => { setCategoriesMenuOpen(false); setEditingCategory(item); }}>Изменить</button>
+                    <button type="button" onClick={() => deleteCategory(item.id)}>Удалить</button>
+                  </div>
+                </article>
+              ))}
+            </div>
+            <div className={`${styles.tableWrap} ${styles.categoryTable}`}><table><thead><tr><th>Название</th><th>Порядок</th><th>Статус</th><th /></tr></thead><tbody>{categories.map((item) => <tr key={item.id}><td>{item.name}</td><td>{item.sort_order}</td><td>{item.is_active ? 'Активна' : 'Скрыта'}</td><td className={styles.rowActions}><button type="button" onClick={() => setEditingCategory(item)}>Изменить</button><button type="button" onClick={() => deleteCategory(item.id)}>Удалить</button></td></tr>)}</tbody></table></div>
           </>
         )}
         {!loading && section === 'products' && (

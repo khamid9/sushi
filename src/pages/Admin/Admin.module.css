@@ -300,6 +300,86 @@ th {
   padding: 0 10px;
 }
 
+.categoryMobileToggle,
+.categoryMobileList {
+  display: none;
+}
+
+.categoryMobileToggle {
+  min-height: 48px;
+  align-items: center;
+  gap: 10px;
+  padding: 0 14px;
+  border: 1px solid #343434;
+  border-radius: 8px;
+  background: #1e1e1e;
+  color: #fff;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.categoryMenuIcon {
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  border-radius: 6px;
+  background: #2b2b2b;
+  color: #ffaaa7;
+  font-size: 19px;
+}
+
+.categoryMobileCard {
+  display: grid;
+  gap: 12px;
+  padding: 14px;
+  border: 1px solid #2b2b2b;
+  border-radius: 8px;
+  background: #1e1e1e;
+}
+
+.categoryMobileHeader {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.categoryMobileHeader strong {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.categoryActive,
+.categoryInactive {
+  flex: 0 0 auto;
+  padding: 4px 8px;
+  border-radius: 999px;
+  background: #203125;
+  color: #a4e0b0;
+  font-size: 12px;
+}
+
+.categoryInactive {
+  background: #302525;
+  color: #ffaaa7;
+}
+
+.categoryMobileOrder {
+  color: #a3a3a3;
+  font-size: 13px;
+}
+
+.categoryMobileActions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.categoryMobileActions button {
+  min-height: 44px;
+}
+
 .orders {
   display: grid;
   gap: 10px;
@@ -515,6 +595,25 @@ th {
   .titleRow {
     flex-wrap: wrap;
     gap: 12px;
+  }
+
+  .categoryMobileToggle {
+    display: flex;
+    width: 100%;
+    margin-bottom: 12px;
+  }
+
+  .categoryMobileList {
+    display: grid;
+    gap: 10px;
+  }
+
+  .categoryMobileListHidden {
+    display: none;
+  }
+
+  .categoryTable {
+    display: none;
   }
 
   .stats,
