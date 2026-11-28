@@ -106,6 +106,10 @@ function Admin() {
     setPushError(false);
   };
 
+  const confirmLogout = () => {
+    if (window.confirm('Вы уверены, что хотите выйти из админ-панели?')) logout();
+  };
+
   const handleUnauthorized = (requestError) => {
     if (requestError.status !== 401) return false;
     logout();
@@ -526,7 +530,7 @@ function Admin() {
           <button className={section === 'orders' ? styles.active : ''} onClick={() => { setSection('orders'); setMobileNavOpen(false); }}>Заказы <b>{newOrders}</b></button>
           <button className={section === 'history' ? styles.active : ''} onClick={() => { setSection('history'); setHistoryPage(1); setMobileNavOpen(false); }}>История</button>
         </nav>
-        <button className={styles.logout} onClick={logout}>Выйти</button>
+        <button className={styles.logout} onClick={confirmLogout}>Выйти</button>
       </aside>
       <section className={styles.content}>
         {loading && <div className={styles.state}>Загрузка...</div>}

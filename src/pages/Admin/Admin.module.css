@@ -161,6 +161,12 @@
 .logout {
   align-self: end;
   margin-top: auto;
+  background: #e53935;
+  color: #fff;
+}
+
+.logout:hover {
+  background: #c62828;
 }
 
 .content {
