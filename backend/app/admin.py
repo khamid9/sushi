@@ -7,7 +7,7 @@ from urllib.parse import quote
 
 import boto3
 import httpx
-from fastapi import APIRouter, Depends, HTTPException, UploadFile, File
+from fastapi import APIRouter, Depends, HTTPException, Query, UploadFile, File
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from botocore.exceptions import BotoCoreError, ClientError
 from jose import JWTError, jwt
@@ -15,11 +15,12 @@ from sqlalchemy.orm import Session
 
 from app.config import settings
 from app.database import get_db
-from app.models import AdminPushSubscription, Category, Product, Order
+from app.models import AdminPushSubscription, Category, Product, Order, OrderHistory
+from app.order_history import archive_delivered_order, prune_order_history, summarize_revenue, utc_now_naive
 from app.schemas import (
     CategoryCreate, CategoryOut, CategoryUpdate,
     LoginIn, TokenOut, ProductCreate, ProductOut, ProductUpdate,
-    OrderOut, OrderStatusUpdate, PushSubscriptionIn, PushSubscriptionDelete,
+    OrderHistoryPage, OrderOut, OrderStatusUpdate, PushSubscriptionIn, PushSubscriptionDelete,
 )
 
 router = APIRouter(prefix='/api/admin', tags=['admin'])
@@ -274,6 +275,34 @@ def list_orders(db: Session = Depends(get_db), _: dict = Depends(require_admin))
     return db.query(Order).order_by(Order.created_at.desc()).all()
 
 
+@router.get('/orders/history', response_model=OrderHistoryPage)
+def list_order_history(
+    page: int = Query(1, ge=1),
+    page_size: int = Query(20, ge=1, le=50),
+    db: Session = Depends(get_db),
+    _: dict = Depends(require_admin),
+):
+    if prune_order_history(db):
+        db.commit()
+
+    total = db.query(OrderHistory.id).count()
+    page = min(page, max(1, (total + page_size - 1) // page_size))
+    items = (
+        db.query(OrderHistory)
+        .order_by(OrderHistory.delivered_at.desc())
+        .offset((page - 1) * page_size)
+        .limit(page_size)
+        .all()
+    )
+    return {
+        'items': items,
+        'total': total,
+        'page': page,
+        'page_size': page_size,
+        **summarize_revenue(db),
+    }
+
+
 @router.get('/orders/{order_id}', response_model=OrderOut)
 def get_order(order_id: str, db: Session = Depends(get_db), _: dict = Depends(require_admin)):
     item = db.query(Order).filter(Order.id == order_id).first()
@@ -293,7 +322,9 @@ def change_order_status(order_id: str, data: OrderStatusUpdate, db: Session = De
     if data.status == 'done':
         item.status = data.status
         response = OrderOut.model_validate(item)
-        db.delete(item)
+        delivered_at = utc_now_naive()
+        archive_delivered_order(db, item, delivered_at)
+        prune_order_history(db, delivered_at)
         db.commit()
         return response
     item.status = data.status

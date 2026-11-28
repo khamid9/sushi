@@ -1,7 +1,7 @@
 import uuid
-from datetime import datetime
+from datetime import date, datetime
 
-from sqlalchemy import Boolean, DateTime, ForeignKey, Integer, Numeric, String, Text
+from sqlalchemy import Boolean, Date, DateTime, ForeignKey, Index, Integer, Numeric, String, Text
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.database import Base
@@ -82,6 +82,25 @@ class OrderItem(Base):
 
     order: Mapped['Order'] = relationship(back_populates='items')
     product: Mapped['Product'] = relationship(back_populates='order_items')
+
+
+class OrderHistory(Base):
+    __tablename__ = 'order_history'
+    __table_args__ = (Index('ix_order_history_delivered_at', 'delivered_at'),)
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True)
+    phone: Mapped[str] = mapped_column(String(40), nullable=False)
+    address: Mapped[str | None] = mapped_column(Text, nullable=True)
+    total: Mapped[float] = mapped_column(Numeric(10, 2), nullable=False)
+    delivered_at: Mapped[datetime] = mapped_column(DateTime, nullable=False)
+
+
+class DailyOrderSummary(Base):
+    __tablename__ = 'daily_order_summaries'
+
+    business_date: Mapped[date] = mapped_column(Date, primary_key=True)
+    order_count: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
+    revenue: Mapped[float] = mapped_column(Numeric(12, 2), default=0, nullable=False)
 
 
 class AdminPushSubscription(Base):

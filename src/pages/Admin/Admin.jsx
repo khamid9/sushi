@@ -4,6 +4,33 @@ import { apiUrl } from '../../lib/api.js';
 import { invalidateMenuCache } from '../../lib/menuCache.js';
 
 const PUSH_UNAVAILABLE_MESSAGE = 'В этом режиме push-уведомления недоступны. На iPhone добавьте сайт на экран «Домой» через Safari и откройте его оттуда.';
+const HISTORY_PAGE_SIZE = 20;
+
+function formatSom(amount) {
+  return `${Number(amount).toLocaleString('ru-RU')} сом`;
+}
+
+function formatOrderCount(count) {
+  const mod100 = count % 100;
+  const mod10 = count % 10;
+  const unit = mod100 >= 11 && mod100 <= 14
+    ? 'заказов'
+    : mod10 === 1
+      ? 'заказ'
+      : mod10 >= 2 && mod10 <= 4
+        ? 'заказа'
+        : 'заказов';
+  return `${Number(count).toLocaleString('ru-RU')} ${unit}`;
+}
+
+function formatDeliveredAt(value) {
+  const timestamp = /(?:Z|[+-]\d{2}:\d{2})$/i.test(value) ? value : `${value}Z`;
+  return new Intl.DateTimeFormat('ru-RU', {
+    dateStyle: 'medium',
+    timeStyle: 'short',
+    timeZone: 'Asia/Bishkek',
+  }).format(new Date(timestamp));
+}
 
 const api = async (path, options = {}, token = '') => {
   const response = await fetch(apiUrl(path), {
@@ -35,13 +62,16 @@ function Admin() {
   const [loginError, setLoginError] = useState('');
   const [section, setSection] = useState(() => {
     const requestedSection = new URLSearchParams(window.location.search).get('section');
-    return ['dashboard', 'products', 'categories', 'orders'].includes(requestedSection)
+    return ['dashboard', 'products', 'categories', 'orders', 'history'].includes(requestedSection)
       ? requestedSection
       : 'dashboard';
   });
   const [categories, setCategories] = useState([]);
   const [products, setProducts] = useState([]);
   const [orders, setOrders] = useState([]);
+  const [history, setHistory] = useState(null);
+  const [historyPage, setHistoryPage] = useState(1);
+  const [historyLoading, setHistoryLoading] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [editingProduct, setEditingProduct] = useState(null);
@@ -66,6 +96,7 @@ function Admin() {
     setCategories([]);
     setProducts([]);
     setOrders([]);
+    setHistory(null);
     setPushPublicKey('');
     setPushAvailable(false);
     setPushEnabled(false);
@@ -102,6 +133,30 @@ function Admin() {
   useEffect(() => {
     loadData();
   }, [token]);
+
+  useEffect(() => {
+    if (!token || section !== 'history') return undefined;
+    let active = true;
+    setHistoryLoading(true);
+    setError('');
+    api(`/api/admin/orders/history?page=${historyPage}&page_size=${HISTORY_PAGE_SIZE}`, {}, token)
+      .then((data) => {
+        if (active) {
+          setHistory(data);
+          setHistoryPage(data.page);
+        }
+      })
+      .catch((requestError) => {
+        if (!active || handleUnauthorized(requestError)) return;
+        setError(requestError.message);
+      })
+      .finally(() => {
+        if (active) setHistoryLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [token, section, historyPage]);
 
   useEffect(() => {
     if (!token || loading) return undefined;
@@ -453,6 +508,7 @@ function Admin() {
           <button className={section === 'products' ? styles.active : ''} onClick={() => setSection('products')}>Товары</button>
           <button className={section === 'categories' ? styles.active : ''} onClick={() => setSection('categories')}>Категории</button>
           <button className={section === 'orders' ? styles.active : ''} onClick={() => setSection('orders')}>Заказы <b>{newOrders}</b></button>
+          <button className={section === 'history' ? styles.active : ''} onClick={() => { setSection('history'); setHistoryPage(1); }}>История</button>
         </nav>
         <button className={styles.logout} onClick={logout}>Выйти</button>
       </aside>
@@ -533,6 +589,76 @@ function Admin() {
                 <select value={order.status} disabled={updatingOrderIds.has(order.id)} onChange={(event) => changeStatus(order.id, event.target.value)}>{Object.entries(statusLabels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select>
               </article>
             )) : <div className={styles.state}>Заказов пока нет</div>}</div>
+          </>
+        )}
+        {!loading && section === 'history' && (
+          <>
+            <div className={styles.titleRow}>
+              <div>
+                <h1>История заказов</h1>
+                <p className={styles.refreshHint}>Храним только адрес, телефон и сумму за последние 90 дней</p>
+              </div>
+            </div>
+            {history && (
+              <>
+                <div className={styles.historyStats}>
+                  {[
+                    ['Сегодня', history.today],
+                    ['За месяц', history.month],
+                    ['За всё время', history.all_time],
+                  ].map(([label, summary]) => (
+                    <article key={label}>
+                      <span>{label}</span>
+                      <strong>{formatSom(summary.revenue)}</strong>
+                      <small>Доставлено: {formatOrderCount(summary.order_count)}</small>
+                    </article>
+                  ))}
+                </div>
+                <p className={styles.historyNote}>
+                  Это выручка по доставленным заказам, не чистая прибыль. Общие итоги ведутся с запуска истории; уже удалённые заказы восстановить нельзя.
+                </p>
+              </>
+            )}
+            {historyLoading && <div className={styles.state}>Загружаем историю...</div>}
+            {!historyLoading && history && (
+              <>
+                <div className={styles.historyList}>
+                  {history.items.length ? history.items.map((item) => (
+                    <article className={styles.historyRow} key={item.id}>
+                      <div className={styles.historyRowHeader}>
+                        <time dateTime={item.delivered_at}>{formatDeliveredAt(item.delivered_at)}</time>
+                        <strong>{formatSom(item.total)}</strong>
+                      </div>
+                      <a className={styles.historyPhone} href={`tel:${item.phone.replace(/[^\d+]/g, '')}`}>
+                        {item.phone}
+                      </a>
+                      <p>{item.address || 'Адрес не указан'}</p>
+                    </article>
+                  )) : <div className={styles.state}>За последние 90 дней доставленных заказов нет.</div>}
+                </div>
+                {history.total > HISTORY_PAGE_SIZE && (
+                  <div className={styles.historyPagination}>
+                    <button
+                      type="button"
+                      disabled={history.page <= 1 || historyLoading}
+                      onClick={() => setHistoryPage((current) => Math.max(1, current - 1))}
+                    >
+                      Назад
+                    </button>
+                    <span>
+                      Страница {history.page} из {Math.ceil(history.total / history.page_size)}
+                    </span>
+                    <button
+                      type="button"
+                      disabled={history.page >= Math.ceil(history.total / history.page_size) || historyLoading}
+                      onClick={() => setHistoryPage((current) => current + 1)}
+                    >
+                      Далее
+                    </button>
+                  </div>
+                )}
+              </>
+            )}
           </>
         )}
       </section>

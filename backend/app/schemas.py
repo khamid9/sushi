@@ -93,6 +93,31 @@ class OrderStatusUpdate(BaseModel):
     status: str
 
 
+class OrderHistoryEntry(BaseModel):
+    id: str
+    phone: str
+    address: str | None = None
+    total: float
+    delivered_at: datetime
+
+    model_config = {'from_attributes': True}
+
+
+class RevenueSummary(BaseModel):
+    order_count: int
+    revenue: float
+
+
+class OrderHistoryPage(BaseModel):
+    items: list[OrderHistoryEntry]
+    total: int
+    page: int
+    page_size: int
+    today: RevenueSummary
+    month: RevenueSummary
+    all_time: RevenueSummary
+
+
 class OrderItemCreate(BaseModel):
     product_id: str
     quantity: int = 1

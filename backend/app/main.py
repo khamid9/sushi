@@ -10,6 +10,7 @@ from app.database import Base, SessionLocal, engine
 from app.catalog import router as catalog_router
 from app.admin import router as admin_router
 from app.models import Order
+from app.order_history import archive_delivered_order, prune_order_history
 from app.seed import initialize_catalog
 
 logger = logging.getLogger(__name__)
@@ -39,10 +40,15 @@ def seed_database():
     try:
         delivered_orders = db.query(Order).filter(Order.status == 'done').all()
         for order in delivered_orders:
-            db.delete(order)
+            archive_delivered_order(db, order, order.updated_at)
+        pruned_history = prune_order_history(db)
+        if delivered_orders or pruned_history:
+            db.commit()
         initialize_catalog(db)
         if delivered_orders:
-            logger.info('Removed %d delivered orders during startup', len(delivered_orders))
+            logger.info('Archived %d delivered orders during startup', len(delivered_orders))
+        if pruned_history:
+            logger.info('Removed %d expired order history records during startup', pruned_history)
     finally:
         db.close()
 
