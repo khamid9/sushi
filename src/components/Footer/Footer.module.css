@@ -5,36 +5,21 @@
 
 .inner {
   width: min(1180px, calc(100% - 32px));
-  min-height: 220px;
+  min-height: 72px;
   margin: 0 auto;
   display: flex;
   align-items: center;
   justify-content: space-between;
 }
 
-.footer p {
-  margin: 8px 0 0;
+.inner span {
   color: #a3a3a3;
-}
-
-.meta {
-  display: grid;
-  gap: 8px;
-  color: #a3a3a3;
-  text-align: right;
+  font-size: 13px;
 }
 
 @media (max-width: 720px) {
   .inner {
     width: min(100% - 24px, 1180px);
-    min-height: 200px;
-    align-items: flex-start;
-    flex-direction: column;
-    justify-content: center;
-    gap: 28px;
-  }
-
-  .meta {
-    text-align: left;
+    min-height: 64px;
   }
 }

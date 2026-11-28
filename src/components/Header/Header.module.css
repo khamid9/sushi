@@ -58,6 +58,75 @@
   color: #fff;
 }
 
+.contactItem {
+  position: relative;
+}
+
+.contactToggle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 0;
+  border: 0;
+  background: transparent;
+  color: #a3a3a3;
+  font: inherit;
+  cursor: pointer;
+  transition: color 180ms ease;
+}
+
+.contactToggle:hover,
+.contactToggle[aria-expanded="true"] {
+  color: #fff;
+}
+
+.chevron,
+.chevronOpen {
+  width: 7px;
+  height: 7px;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: rotate(45deg) translateY(-2px);
+}
+
+.chevronOpen {
+  transform: rotate(225deg) translate(-1px, -1px);
+}
+
+.contactPanel {
+  position: absolute;
+  top: calc(100% + 12px);
+  right: 0;
+  z-index: 30;
+  width: 240px;
+  display: grid;
+  gap: 12px;
+  padding: 16px;
+  border: 1px solid #2b2b2b;
+  border-radius: 8px;
+  background: #151515;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45);
+  color: #d8d8d8;
+}
+
+.whatsappButton {
+  min-height: 42px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 12px;
+  border-radius: 7px;
+  background: #25d366;
+  color: #071b0e !important;
+  font-size: 14px;
+  font-weight: 750;
+  text-align: center;
+}
+
+.whatsappButton:hover {
+  background: #1fbd5b;
+}
+
 .cartLink {
   display: flex;
   align-items: center;
@@ -130,6 +199,20 @@
     display: flex;
     align-items: center;
     padding: 0 12px;
+  }
+
+  .contactToggle {
+    width: 100%;
+    min-height: 48px;
+    justify-content: space-between;
+    padding: 0 12px;
+  }
+
+  .contactPanel {
+    position: static;
+    width: auto;
+    margin: 0 8px 8px;
+    box-shadow: none;
   }
 
   .cartLink {

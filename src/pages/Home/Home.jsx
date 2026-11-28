@@ -31,8 +31,13 @@ function Home() {
               <Link className={styles.primaryButton} to="/menu">
                 Посмотреть меню
               </Link>
-              <a className={styles.secondaryButton} href="#contacts">
-                Контакты
+              <a
+                className={styles.secondaryButton}
+                href="https://wa.me/996553175217"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Написать в WhatsApp
               </a>
             </div>
           </div>

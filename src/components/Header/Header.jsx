@@ -5,9 +5,13 @@ import styles from './Header.module.css';
 
 function Header() {
   const [menuOpen, setMenuOpen] = useState(false);
+  const [contactsOpen, setContactsOpen] = useState(false);
   const { totalQuantity } = useCart();
 
-  const closeMenu = () => setMenuOpen(false);
+  const closeMenu = () => {
+    setMenuOpen(false);
+    setContactsOpen(false);
+  };
 
   return (
     <header className={styles.header}>
@@ -43,9 +47,31 @@ function Header() {
           <NavLink to="/menu" onClick={closeMenu}>
             Меню
           </NavLink>
-          <a href="#contacts" onClick={closeMenu}>
-            Контакты
-          </a>
+          <div className={styles.contactItem}>
+            <button
+              type="button"
+              className={styles.contactToggle}
+              aria-expanded={contactsOpen}
+              onClick={() => setContactsOpen((open) => !open)}
+            >
+              Контакты
+              <span className={contactsOpen ? styles.chevronOpen : styles.chevron} aria-hidden="true" />
+            </button>
+            {contactsOpen && (
+              <div className={styles.contactPanel}>
+                <span>+996 553 175 217</span>
+                <a
+                  className={styles.whatsappButton}
+                  href="https://wa.me/996553175217"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={closeMenu}
+                >
+                  Написать в WhatsApp
+                </a>
+              </div>
+            )}
+          </div>
           <Link to="/cart" className={styles.cartLink} onClick={closeMenu}>
             Корзина <span className={styles.cartCount}>{totalQuantity}</span>
           </Link>
