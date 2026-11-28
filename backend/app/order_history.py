@@ -7,14 +7,10 @@ from sqlalchemy.dialects.postgresql import insert as postgresql_insert
 from sqlalchemy.dialects.sqlite import insert as sqlite_insert
 from sqlalchemy.orm import Session
 
-from app.models import DailyOrderSummary, Order, OrderHistory
+from app.models import DailyOrderSummary, Order, OrderHistory, utc_now_naive
 
 HISTORY_RETENTION_DAYS = 90
 BUSINESS_TIMEZONE = ZoneInfo('Asia/Bishkek')
-
-
-def utc_now_naive() -> datetime:
-    return datetime.now(timezone.utc).replace(tzinfo=None)
 
 
 def business_date_for(timestamp: datetime) -> date:

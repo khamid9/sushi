@@ -1,7 +1,7 @@
 import logging
 import secrets
 import uuid
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from urllib.parse import quote
 
@@ -45,7 +45,7 @@ def ensure_admin_security_configured():
 
 
 def create_token(username: str) -> str:
-    expire = datetime.utcnow() + timedelta(hours=12)
+    expire = datetime.now(timezone.utc) + timedelta(hours=12)
     return jwt.encode({'sub': username, 'exp': expire}, settings.jwt_secret, algorithm='HS256')
 
 
