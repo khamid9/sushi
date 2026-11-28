@@ -107,6 +107,9 @@ function CheckoutModal({ open, items, total, onClose, onSuccess }) {
           <button type="button" className={styles.close} onClick={onClose} aria-label="Закрыть">×</button>
         </div>
         <form onSubmit={submit} noValidate>
+          <p className={styles.deliveryInfo}>
+            Доставка только по Ошу: примерно 40–50 минут. Оплата наличными при получении.
+          </p>
           <label>
             Имя
             <input name="name" value={form.name} onChange={updateField} placeholder="Введите ваше имя" autoComplete="name" />

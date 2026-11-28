@@ -25,7 +25,7 @@ function Home() {
               влюбляются с первого укуса
             </h1>
             <p className={styles.description}>
-              Авторские наборы, свежие продукты и доставка по Бишкеку.
+              Авторские наборы, свежие продукты и доставка по Ошу.
             </p>
             <div className={styles.actions}>
               <Link className={styles.primaryButton} to="/menu">
@@ -55,8 +55,8 @@ function Home() {
             <span>Продукты каждый день</span>
           </article>
           <article>
-            <strong>45 мин</strong>
-            <span>Среднее время доставки</span>
+            <strong>40–50 мин</strong>
+            <span>Примерное время доставки по Ошу</span>
           </article>
           <article>
             <strong>7 дней</strong>

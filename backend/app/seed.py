@@ -1,7 +1,8 @@
 from sqlalchemy.orm import Session
 
-from app.models import Category, Product
+from app.models import AppSetting, Category, Product
 
+CATALOG_SEED_MARKER = 'initial_catalog_seeded'
 
 CATEGORIES = [
     ('Роллы', 'Классические, запечённые и роллы в темпуре'),
@@ -30,49 +31,37 @@ PRODUCTS = [
 
 
 def seed_catalog(db: Session) -> None:
-    categories = {category.name: category for category in db.query(Category).all()}
+    if db.query(Category.id).first() or db.query(Product.id).first():
+        return
 
+    categories = {}
     for sort_order, (name, description) in enumerate(CATEGORIES, start=1):
-        category = categories.get(name)
-        if category:
-            category.description = description
-            category.is_active = True
-            category.sort_order = sort_order
-        else:
-            category = Category(
-                name=name,
-                description=description,
-                is_active=True,
-                sort_order=sort_order,
-            )
-            db.add(category)
-            db.flush()
-            categories[name] = category
-
-    known_category_names = {name for name, _ in CATEGORIES}
-    for category in db.query(Category).all():
-        if category.name not in known_category_names:
-            category.is_active = False
-
-    known_product_names = {name for _, name, *_ in PRODUCTS}
-    for product in db.query(Product).all():
-        if product.name not in known_product_names:
-            db.delete(product)
+        category = Category(
+            name=name,
+            description=description,
+            is_active=True,
+            sort_order=sort_order,
+        )
+        db.add(category)
+        db.flush()
+        categories[name] = category
 
     for category_name, name, description, price, weight, image_name in PRODUCTS:
-        product = db.query(Product).filter(Product.name == name).first()
-        values = {
-            'category_id': categories[category_name].id,
-            'description': description,
-            'price': price,
-            'weight': weight,
-            'is_available': True,
-            'image_url': f'/menu/{image_name}',
-        }
-        if product:
-            for field, value in values.items():
-                setattr(product, field, value)
-        else:
-            db.add(Product(name=name, **values))
+        db.add(Product(
+            category_id=categories[category_name].id,
+            name=name,
+            description=description,
+            price=price,
+            weight=weight,
+            is_available=True,
+            image_url=f'/menu/{image_name}',
+        ))
 
+
+def initialize_catalog(db: Session) -> None:
+    if db.get(AppSetting, CATALOG_SEED_MARKER):
+        return
+
+    seed_catalog(db)
+    db.add(AppSetting(key=CATALOG_SEED_MARKER, value='complete'))
     db.commit()

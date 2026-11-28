@@ -9,14 +9,14 @@ const SITE_URL = "https://sushi-five-ecru.vercel.app";
 
 const PAGE_METADATA = {
   "/": {
-    title: "Sushi Lab — роллы, суши и доставка в Бишкеке",
-    description: "Закажите свежие роллы, суши и пиццу в Sushi Lab. Доставка по Бишкеку каждый день с 10:00 до 23:00.",
+    title: "Sushi Lab — роллы, суши и доставка в Оше",
+    description: "Закажите свежие роллы, суши и пиццу в Sushi Lab. Доставка по Ошу каждый день с 10:00 до 23:00.",
     robots: "index,follow",
     canonicalPath: "/",
   },
   "/menu": {
-    title: "Меню Sushi Lab — роллы, пицца и доставка в Бишкеке",
-    description: "Выберите роллы, пиццу и закуски в меню Sushi Lab. Состав, фото и цены с доставкой по Бишкеку.",
+    title: "Меню Sushi Lab — роллы, пицца и доставка в Оше",
+    description: "Выберите роллы, пиццу и закуски в меню Sushi Lab. Состав, фото и цены с доставкой по Ошу.",
     robots: "index,follow",
     canonicalPath: "/menu",
   },

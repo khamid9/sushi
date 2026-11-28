@@ -3,6 +3,8 @@ import styles from './Admin.module.css';
 import { apiUrl } from '../../lib/api.js';
 import { invalidateMenuCache } from '../../lib/menuCache.js';
 
+const PUSH_UNAVAILABLE_MESSAGE = 'В этом режиме push-уведомления недоступны. На iPhone добавьте сайт на экран «Домой» через Safari и откройте его оттуда.';
+
 const api = async (path, options = {}, token = '') => {
   const response = await fetch(apiUrl(path), {
     ...options,
@@ -47,6 +49,7 @@ function Admin() {
   const [savingProduct, setSavingProduct] = useState(false);
   const [savingCategory, setSavingCategory] = useState(false);
   const [pushPublicKey, setPushPublicKey] = useState('');
+  const [pushAvailable, setPushAvailable] = useState(false);
   const [pushEnabled, setPushEnabled] = useState(false);
   const [pushMessage, setPushMessage] = useState('');
   const [pushError, setPushError] = useState(false);
@@ -64,6 +67,7 @@ function Admin() {
     setProducts([]);
     setOrders([]);
     setPushPublicKey('');
+    setPushAvailable(false);
     setPushEnabled(false);
     setPushMessage('');
     setPushError(false);
@@ -159,11 +163,27 @@ function Admin() {
   }, [token]);
 
   useEffect(() => {
-    if (!token || !pushPublicKey || !('serviceWorker' in navigator)) return undefined;
+    if (!token || !pushPublicKey) return undefined;
     let active = true;
+    if (!('serviceWorker' in navigator) || !('PushManager' in window) || !('Notification' in window)) {
+      setPushAvailable(false);
+      setPushError(false);
+      setPushMessage(PUSH_UNAVAILABLE_MESSAGE);
+      return undefined;
+    }
+
     navigator.serviceWorker.ready
       .then(async (registration) => {
-        const subscription = await registration.pushManager.getSubscription();
+        if (!active) return;
+        const pushManager = registration.pushManager;
+        if (!pushManager) {
+          setPushAvailable(false);
+          setPushError(false);
+          setPushMessage(PUSH_UNAVAILABLE_MESSAGE);
+          return;
+        }
+        setPushAvailable(true);
+        const subscription = await pushManager.getSubscription();
         if (!subscription || !active) return;
         await api('/api/admin/push-subscriptions', {
           method: 'POST',
@@ -197,8 +217,15 @@ function Admin() {
       if (permission !== 'granted') throw new Error('Разрешите уведомления для этого сайта');
 
       const registration = await navigator.serviceWorker.register('/sw.js');
-      const existingSubscription = await registration.pushManager.getSubscription();
-      const subscription = existingSubscription || await registration.pushManager.subscribe({
+      const pushManager = registration.pushManager;
+      if (!pushManager) {
+        setPushAvailable(false);
+        setPushError(false);
+        setPushMessage(PUSH_UNAVAILABLE_MESSAGE);
+        return;
+      }
+      const existingSubscription = await pushManager.getSubscription();
+      const subscription = existingSubscription || await pushManager.subscribe({
         userVisibleOnly: true,
         applicationServerKey: base64UrlToBytes(pushPublicKey),
       });
@@ -223,7 +250,15 @@ function Admin() {
     setPushMessage('');
     try {
       const registration = await navigator.serviceWorker.ready;
-      const subscription = await registration.pushManager.getSubscription();
+      const pushManager = registration.pushManager;
+      if (!pushManager) {
+        setPushAvailable(false);
+        setPushEnabled(false);
+        setPushError(false);
+        setPushMessage(PUSH_UNAVAILABLE_MESSAGE);
+        return;
+      }
+      const subscription = await pushManager.getSubscription();
       if (subscription) {
         const endpoint = subscription.endpoint;
         await subscription.unsubscribe();
@@ -431,7 +466,7 @@ function Admin() {
               <button
                 type="button"
                 onClick={pushEnabled ? disablePushNotifications : enablePushNotifications}
-                disabled={pushLoading || !pushPublicKey}
+                disabled={pushLoading || !pushPublicKey || !pushAvailable}
               >
                 {pushLoading ? 'Подключаем...' : pushEnabled ? 'Выключить уведомления' : 'Включить уведомления'}
               </button>

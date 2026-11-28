@@ -10,7 +10,7 @@ from app.database import Base, SessionLocal, engine
 from app.catalog import router as catalog_router
 from app.admin import router as admin_router
 from app.models import Order
-from app.seed import seed_catalog
+from app.seed import initialize_catalog
 
 logger = logging.getLogger(__name__)
 
@@ -40,7 +40,7 @@ def seed_database():
         delivered_orders = db.query(Order).filter(Order.status == 'done').all()
         for order in delivered_orders:
             db.delete(order)
-        seed_catalog(db)
+        initialize_catalog(db)
         if delivered_orders:
             logger.info('Removed %d delivered orders during startup', len(delivered_orders))
     finally:

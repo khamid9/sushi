@@ -127,9 +127,13 @@
 @media (max-width: 860px) {
   .hero {
     min-height: auto;
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: 32px;
     padding: 56px 0 32px;
+  }
+
+  .content {
+    min-width: 0;
   }
 
   .visual {
@@ -148,7 +152,7 @@
   }
 
   .content h1 {
-    font-size: clamp(38px, 12vw, 58px);
+    font-size: clamp(32px, 12vw, 58px);
   }
 
   .description {

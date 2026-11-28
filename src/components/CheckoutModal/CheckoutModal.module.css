@@ -57,6 +57,13 @@
   padding: 22px;
 }
 
+.deliveryInfo {
+  margin: 0;
+  color: #a3a3a3;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
 .modal label {
   display: grid;
   gap: 8px;
