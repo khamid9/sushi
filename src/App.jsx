@@ -10,7 +10,7 @@ const SITE_URL = "https://sushi-five-ecru.vercel.app";
 const PAGE_METADATA = {
   "/": {
     title: "Sushi Lab — роллы, суши и доставка в Оше",
-    description: "Закажите свежие роллы, суши и пиццу в Sushi Lab. Доставка по Ошу каждый день с 10:00 до 23:00.",
+    description: "Закажите свежие роллы, суши и пиццу в Sushi Lab. Доставка по Ошу каждый день с 11:00 до 23:00.",
     robots: "index,follow",
     canonicalPath: "/",
   },
